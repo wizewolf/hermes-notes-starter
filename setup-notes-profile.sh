@@ -81,6 +81,11 @@ LLM_API_KEY=
 # Vault de Obsidian (ajustar a su ruta)
 OBSIDIAN_VAULT_PATH="$HOME/Documents/Obsidian Vault"
 
+# Carpeta de Google Drive con las transcripciones de Meet
+# Busca en Google Drive: compartir → copiar el ID de la URL
+# Ejemplo: https://drive.google.com/drive/folders/1MSln3Gbi-ukLQU_hyQrXiyBcTPcrNFFj
+GOOGLE_DRIVE_FOLDER_ID=
+
 # =============================================================================
 # GATEWAY DE MENSAJERÍA
 # Elija SOLO una plataforma. Deje en blanco las que no use.
@@ -108,6 +113,39 @@ EOF
 
 chmod 600 "$PROFILE_DIR/.env"
 echo "✓ .env creado (sin claves reales)"
+
+# -----------------------------------------------------------------------------
+# 3.7. Identidad del usuario para Hermes
+# -----------------------------------------------------------------------------
+echo
+if [ -t 0 ]; then
+  read -p "Tu nombre para el perfil de Hermes (deje en blanco para configurar después): " user_name
+else
+  user_name=""
+  echo "Sin TTY interactivo. Dejando nombre de usuario en blanco para configurar después."
+fi
+
+# -----------------------------------------------------------------------------
+# 3.8. Carpeta de Google Drive con las transcripciones de Meet
+# -----------------------------------------------------------------------------
+echo
+if [ -t 0 ]; then
+  read -p "ID de la carpeta de Google Drive con las notas de Meet (deje en blanco para configurar después): " drive_folder_id
+else
+  drive_folder_id=""
+  echo "Sin TTY interactivo. Dejando carpeta de Drive en blanco para configurar después."
+fi
+
+# Rellenar USER.md con los datos proporcionados
+if [ -n "$user_name" ]; then
+  sed -i "s|^- Nombre:|- Nombre: $user_name|" "$PROFILE_DIR/USER.md"
+fi
+
+if [ -n "$drive_folder_id" ]; then
+  sed -i "s|^- Carpeta de Drive de Meet (ID):|- Carpeta de Drive de Meet (ID): $drive_folder_id|" "$PROFILE_DIR/USER.md"
+  sed -i "s|^GOOGLE_DRIVE_FOLDER_ID=$|GOOGLE_DRIVE_FOLDER_ID=$drive_folder_id|" "$PROFILE_DIR/.env"
+  echo "✓ Carpeta de Drive configurada: $drive_folder_id"
+fi
 
 # -----------------------------------------------------------------------------
 # 4. Elegir gateway
