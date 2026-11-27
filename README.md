@@ -44,12 +44,15 @@ cd hermes-note-install
 El script te preguntará:
 
 1. **Directorio base de Hermes** (por defecto `~/.hermes`).
-2. **Gateway de mensajería** que quieras activar:
+2. **Nombre de usuario** para el perfil (se guarda en `USER.md`).
+3. **ID de la carpeta de Google Drive** con las notas de Meet (se guarda en `.env` y `USER.md`).
+4. **Gateway de mensajería** que quieras activar:
    - `1) Ninguno` — solo usás `hermes -p notes chat` desde terminal.
    - `2) Discord` — necesitás `DISCORD_BOT_TOKEN` y `DISCORD_HOME_CHANNEL`.
    - `3) Telegram` — necesitás `TELEGRAM_BOT_TOKEN`.
    - `4) WhatsApp` — usás `hermes whatsapp` para emparejar.
-3. **Proveedor de modelos** (opcional en este paso, se configura después).
+5. **Cron diario** (opcional): si querés que procese las reuniones del día automáticamente, poné la hora en formato 24hs (ej. `08:00`, `14:30`).
+6. **Proveedor de modelos** (opcional en este paso, se configura después).
 
 Luego:
 
@@ -89,6 +92,60 @@ hermes -p notes model
 ```
 
 También podés usar `hermes config set` para ajustar otros parámetros.
+
+---
+
+## Activar acceso a Google Drive (OAuth)
+
+El perfil necesita acceso a tu carpeta de Google Drive donde están las notas de Gemini Meet. Para ello debés configurar OAuth de Google:
+
+### Paso 1: Crear proyecto en Google Cloud Console
+1. Ve a [https://console.cloud.google.com/](https://console.cloud.google.com/)
+2. Crea un nuevo proyecto (o selecciona uno existente)
+3. En el menú lateral, ve a **APIs y Servicios** → **Biblioteca**
+4. Busca y habilita estas APIs:
+   - **Google Drive API**
+   - **Google Docs API**
+
+### Paso 2: Crear credenciales OAuth
+1. Ve a **APIs y Servicios** → **Credenciales**
+2. Haz clic en **Crear credenciales** → **ID de cliente de OAuth**
+3. Tipo de aplicación: **Aplicación de escritorio**
+4. Descarga el archivo JSON (`client_secret_....json`)
+5. Guárdalo en `~/.hermes/profiles/notes/google_client_secret.json`
+
+### Paso 3: Ejecutar el flujo de OAuth
+Desde la terminal del perfil:
+
+```bash
+cd ~/.hermes/profiles/notes/skills/productivity/google-workspace
+export HERMES_HOME=~/.hermes/profiles/notes
+PYTHONPATH=~/.hermes/hermes-agent venv/bin/python scripts/setup.py --auth-url
+```
+
+Se abrirá una URL en el navegador. Autoriza con tu cuenta de Google, copia la URL de redirección completa y pégala cuando el script te lo pida:
+
+```bash
+venv/bin/python scripts/setup.py --auth-code '<URL completa>'
+venv/bin/python scripts/setup.py --check-live
+```
+
+Deberías ver `LIVE_CHECK_OK`. El token queda guardado en `~/.hermes/profiles/notes/google_token.json`.
+
+---
+
+### Si tenés una cuenta free de Google y no te deja crear proyecto
+
+Algunas cuentas personales de Google (con `@gmail.com`) tienen restricciones en Google Cloud Console para crear proyectos o habilitar APIs sin una tarjeta de crédito asociada o sin verificación de identidad. Si te encontrás con ese bloqueo, tenés estas alternativas:
+
+| Opción | Qué hacer |
+|--------|-----------|
+| **Cuenta de Google Workspace** | Si tenés acceso a una cuenta de empresa/educación (@tuempresa.com), usá esa para crear el proyecto en Cloud Console. Las cuentas Workspace no tienen las mismas restricciones. |
+| **Cuenta personal con tarjeta** | Asociá una tarjeta de crédito a tu cuenta de Google Cloud (no se te cobra en el plan gratuito si no superás los límites) para poder crear proyectos. |
+| **Usar cuenta ya configurada** | Si un compañero ya tiene el proyecto y las credenciales, puede compartirte el `google_client_secret.json` y el `google_token.json` para que los copies en tu perfil. |
+| **Sin Google Drive** | Podés usar el perfil solo en terminal (`hermes -p notes chat`) y procesar archivos locales, sin conectar a Drive. |
+
+> **Nota:** El scope mínimo requerido es `drive` y `docs`. El script `setup.py --check-live` verifica que el token funcione antes de seguir.
 
 ---
 

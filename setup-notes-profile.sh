@@ -204,6 +204,42 @@ if [ -n "$llm_provider" ]; then
 fi
 
 # -----------------------------------------------------------------------------
+# 6. Cron diario para procesar reuniones del día
+# -----------------------------------------------------------------------------
+echo
+if [ -t 0 ]; then
+  read -p "¿Configurar cron diario para procesar reuniones? (s/N): " cron_setup
+else
+  cron_setup="n"
+  echo "Sin TTY interactivo. Saltando configuración de cron."
+fi
+
+if [ "$cron_setup" = "s" ] || [ "$cron_setup" = "S" ]; then
+  if [ -t 0 ]; then
+    read -p "Hora en formato 24hs (ej. 08:00, 14:30): " cron_time
+  else
+    cron_time="08:00"
+    echo "Sin TTY interactivo. Usando default: $cron_time"
+  fi
+
+  # Validar formato HH:MM
+  if echo "$cron_time" | grep -qE '^([01]?[0-9]|2[0-3]):[0-5][0-9]$'; then
+    cron_hour=$(echo "$cron_time" | cut -d: -f1)
+    cron_min=$(echo "$cron_time" | cut -d: -f2)
+
+    # Eliminar entrada previa si existe para evitar duplicados
+    (crontab -l 2>/dev/null | grep -v "hermes -p notes chat" ; echo "$cron_min $cron_hour * * * export HERMES_HOME=$HERMES_HOME && hermes -p notes chat -q \"Procesá las reuniones del día\" --oneshot >> $PROFILE_DIR/logs/cron-daily.log 2>&1") | crontab -
+
+    echo "✓ Cron diario configurado: a las $cron_time se procesan las reuniones del día"
+    echo "  Logs: $PROFILE_DIR/logs/cron-daily.log"
+  else
+    echo "⚠️  Formato de hora inválido: $cron_time. Se esperaba HH:MM (24hs). Cron no configurado."
+  fi
+else
+  echo "Cron no configurado. Procesarás las reuniones manualmente."
+fi
+
+# -----------------------------------------------------------------------------
 # 6. Documentación
 # -----------------------------------------------------------------------------
 echo
