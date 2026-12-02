@@ -139,6 +139,62 @@ Por eso el cuerpo lleva **una sola línea** en las secciones que duplican frontm
 
 ---
 
+## Informes de reuniones y dailies
+
+El perfil `notes` puede leer las notas ya procesadas en el vault y armarte un informe listo para enviar a un compañero.
+
+### Frases para copiar y pegar
+
+**Informe completo de una reunión**
+```
+Hacé un informe detallado de la reunión del 2026-09-22 11:00 del proyecto Proyecto A. Incluí participantes, resumen, decisiones, tareas, próximos pasos y blockers.
+```
+
+**Para un compañero que no estuvo**
+```
+Resumí la reunión de ayer del proyecto Proyecto A para un compañero que no asistió. Pasame quién participó, qué se decidió y qué tareas quedaron asignadas.
+```
+
+**Informe de una daily**
+```
+Hacé un informe detallado de la daily del 2026-09-25 13:34. Incluí participantes, decisiones, tareas, próximos pasos y blockers.
+```
+
+**Solo decisiones y tareas**
+```
+¿Qué decisiones se tomaron y qué tareas quedaron en la reunión de 2026-09-25 16:06? Formato corto.
+```
+
+**Si no sabés la fecha exacta**
+```
+¿Cuáles fueron las últimas reuniones de Proyecto A? Pasame un resumen de cada una con fecha, participantes y decisiones principales.
+```
+
+### Qué vas a recibir
+
+Hermes lee la nota principal y sus derivadas (`Temas`, `Decisiones`, `Tareas`, `Próximos pasos`, `Blockers`) y te arma algo como:
+
+```
+Reunión: Sincronización de datos climáticos — 2026-09-22 11:00
+Proyecto: [[proyecto_generico_1]]
+Participantes: Homero Simpson (líder), Bart Simpson, Lisa Simpson
+
+Resumen: Se coordinó la implementación del schema multi-tenant en PostgreSQL.
+
+Decisiones:
+- Schema dedicado proyecto_generico_1; public queda vacío.
+
+Tareas asignadas:
+- Bart: configurar Horizon (pendiente: acceso a staging).
+
+Blockers:
+- Bart: sin acceso al servidor de staging.
+
+Transcript: 90 - Transcripts/proyecto_generico_1/2026-09-22_1100 - Sincronizacion sobre datos climáticos.txt
+```
+
+---
+
 ## Lo que el agente NO hace
 
 - No commitea, no pushea, no toca repositorios.
